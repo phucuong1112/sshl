@@ -1,0 +1,45 @@
+# Example custom theme configuration for sshl
+# Place this content in ~/.config/sshl/config.toml
+
+[theme]
+preset = "custom"
+
+[theme.colors]
+background = "#1e1e2e"
+foreground = "#cdd6f4"
+border = "#585b70"
+border_focused = "#89b4fa"
+table_header = "#89b4fa"
+table_selected = "#313244"
+table_row_alt = "#181825"
+search_bg = "#1e1e2e"
+search_fg = "#cdd6f4"
+search_border = "#89b4fa"
+search_match = "#f9e2af"
+preview_bg = "#1e1e2e"
+preview_fg = "#cdd6f4"
+preview_title = "#89b4fa"
+preview_key = "#a6e3a1"
+preview_value = "#cdd6f4"
+status_online = "#a6e3a1"
+status_offline = "#f38ba8"
+status_checking = "#f9e2af"
+status_unknown = "#585b70"
+help_bg = "#1e1e2e"
+help_fg = "#585b70"
+help_key = "#89b4fa"
+help_separator = "#585b70"
+modal_bg = "#1e1e2e"
+modal_fg = "#cdd6f4"
+modal_border = "#89b4fa"
+modal_title = "#89b4fa"
+
+[theme.borders]
+style = "rounded"
+
+[tags]
+prod = "#FF5555"
+staging = "#F1FA8C"
+dev = "#50FA7B"
+web = "#8BE9FD"
+db = "#FFB86C"

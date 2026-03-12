@@ -1,0 +1,8 @@
+Host *
+  ServerAliveInterval 60
+  ServerAliveCountMax 3
+
+# tag: prod
+Host prod-main
+  HostName 10.0.0.1
+  User admin

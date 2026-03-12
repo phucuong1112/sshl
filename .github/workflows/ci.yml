@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        target:
+          - os: linux
+            arch: "amd64"
+            rust-target: "x86_64-unknown-linux-gnu"
+          - os: linux
+            arch: "amd64-musl"
+            rust-target: "x86_64-unknown-linux-musl"
+          - os: linux
+            arch: "arm64"
+            rust-target: "aarch64-unknown-linux-gnu"
+          - os: darwin
+            arch: "amd64"
+            rust-target: "x86_64-apple-darwin"
+          - os: darwin
+            arch: "arm64"
+            rust-target: "aarch64-apple-darwin"
+          - os: windows
+            arch: "amd64"
+            rust-target: "x86_64-pc-windows-msvc"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.target.rust-target }} --no-self-update
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: cargo check --target ${{ matrix.target.rust-target }}
+
+  test:
+    needs:
+      - check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal --no-self-update
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: cargo test --all-features
+
+  clippy:
+    needs:
+      - check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy --no-self-update
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal --component rustfmt --no-self-update
+
+      - run: cargo fmt --all -- --check
+
+  build:
+    needs:
+      - test
+      - clippy
+      - fmt
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - os: linux
+            arch: "amd64"
+            rust-target: "x86_64-unknown-linux-gnu"
+            runs-on: ubuntu-latest
+          - os: linux
+            arch: "amd64-musl"
+            rust-target: "x86_64-unknown-linux-musl"
+            runs-on: ubuntu-latest
+          - os: darwin
+            arch: "amd64"
+            rust-target: "x86_64-apple-darwin"
+            runs-on: macos-latest
+          - os: darwin
+            arch: "arm64"
+            rust-target: "aarch64-apple-darwin"
+            runs-on: macos-latest
+          - os: windows
+            arch: "amd64"
+            rust-target: "x86_64-pc-windows-msvc"
+            runs-on: windows-latest
+    runs-on: ${{ matrix.target.runs-on }}
+    name: Build ${{ matrix.target.os }}-${{ matrix.target.arch }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.target.rust-target }} --no-self-update
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target.rust-target }}
+
+      - name: Set .exe extension for Windows
+        id: set_extension
+        run: echo "extension=.exe" >> $GITHUB_OUTPUT
+        if: ${{ matrix.target.os == 'windows' }}
+
+      - name: Set executable filename
+        id: set_filename
+        run: echo "filename=sshl-${{ matrix.target.os }}-${{ matrix.target.arch }}${{ steps.set_extension.outputs.extension }}" >> $GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ${{ steps.set_filename.outputs.filename }}
+          path: target/${{ matrix.target.rust-target }}/release/sshl${{ steps.set_extension.outputs.extension }}
+          compression-level: 0

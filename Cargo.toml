@@ -1,0 +1,48 @@
+[package]
+name = "sshl"
+version = "0.1.0"
+edition = "2021"
+authors = ["phucuong1112"]
+description = "A high-performance TUI-based SSH connection manager"
+license = "MIT"
+repository = "https://github.com/phucuong1112/sshl"
+keywords = ["ssh", "tui", "terminal", "manager"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+ratatui = "0.26"
+crossterm = "0.27"
+tokio = { version = "1.35", features = ["full"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.8"
+arboard = "3.3"
+fuzzy-matcher = "0.3"
+tempfile = "3.10"
+keyring = { version = "2.3", features = ["linux-no-secret-service"] }
+open = "5.1"
+clap = { version = "4.4", features = ["derive"] }
+thiserror = "1.0"
+reqwest = { version = "0.11", features = ["json"] }
+serde_json = "1.0"
+dirs = "5.0"
+chrono = "0.4"
+log = "0.4"
+env_logger = "0.10"
+regex = "1.10"
+lazy_static = "1.4"
+unicode-width = "0.1"
+
+[dev-dependencies]
+tempfile = "3.10"
+mockito = "1.2"
+proptest = "1.4"
+criterion = "0.5"
+
+[[bench]]
+name = "config_parsing"
+harness = false
+
+[[bench]]
+name = "fuzzy_search"
+harness = false

@@ -8,7 +8,6 @@ A high-performance, TUI-based SSH connection manager written in Rust. sshl acts 
 
 - **Fuzzy Search** — Instantly find hosts by name, hostname, user, or tags
 - **Vim-style Navigation** — `j/k`, `/` to search, `Enter` to connect
-- **Smart Health Checks** — Async TCP ping with viewport-aware throttling
 - **Tag System** — Organize hosts with inline tags (`# tag: prod, web`)
 - **Port Forwarding** — Visual modal for SSH tunnel setup
 - **Theme System** — Tokyo Night, Catppuccin, Gruvbox presets + custom themes
@@ -106,7 +105,7 @@ Download `sshl-windows-amd64.exe` from [releases](https://github.com/phucuong111
 | `Esc` | Global | Exit mode / Close modal |
 | `j` / `k` | Normal | Navigate table |
 | `Enter` | Normal | Connect via SSH |
-| `y` | Normal | Yank menu: `y`=hostname, `c`=command, `f`=forward |
+| `y` | Normal | Yank menu: `yy`=hostname, `yh`=host(IP), `ys`=ssh cmd, `yf`=forward |
 | `f` | Normal | Port forwarding modal |
 | `,` | Normal | Sort menu |
 | `e` | Normal | Edit host in `$EDITOR` |
